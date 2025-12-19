@@ -1,0 +1,7 @@
+line_id,route_id,route_short_name,route_long_name,direction_id,route_type,agency_id,n_trips_top_pattern,n_trips_0700_1000,headway_s_0700_1000,freq_per_hr_0700_1000
+46_1,a3d30efc-b517-4ed6-b6a7-f5a87a3d5fa0,46,Karasu Street  Comfort Town  Karasu Street,1,3,CTS,14,13.0,525.0,6.857142857142857
+46_2,a3d30efc-b517-4ed6-b6a7-f5a87a3d5fa0,46,Karasu Street  Comfort Town  Karasu Street,2,3,CTS,35,18.0,494.0,7.287449392712551
+12_1,c453217f-9f9d-49ce-8b32-14a6b7013691,12,Astana Railway Station  International Airport  Astana Railway Station,1,3,CTS,21,12.0,701.0,5.1355206847360915
+12_2,c453217f-9f9d-49ce-8b32-14a6b7013691,12,Astana Railway Station  International Airport  Astana Railway Station,2,3,CTS,12,14.0,841.0,4.280618311533888
+10_1,d626b854-27aa-41d4-8625-ebafa73d8f21,10,Astana Railway Station  International Airport  Astana Railway Station,1,3,CTS,27,12.0,736.0,4.891304347826087
+10_2,d626b854-27aa-41d4-8625-ebafa73d8f21,10,Astana Railway Station  International Airport  Astana Railway Station,2,3,CTS,21,20.0,510.0,7.0588235294117645
