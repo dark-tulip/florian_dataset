@@ -37,6 +37,108 @@ build it directly from:
 
 ---
 
+## Data dictionary (field annotations)
+
+## stops.csv
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `stop_id` | Stop identifier from GTFS `stops.stop_id` | — | string |
+| `stop_name` | Stop name from GTFS `stops.stop_name` | — | string |
+| `stop_lat` | Stop latitude | degrees | float |
+| `stop_lon` | Stop longitude | degrees | float |
+
+## lines.csv
+One row = one transit line **(route_id + direction_id)**.
+
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `line_id` | Synthetic line ID: `{route_short_name}_{direction_id}` | — | string, e.g. `46_1` |
+| `route_id` | Route identifier from GTFS `routes.route_id` | — | string |
+| `route_short_name` | Short route name from GTFS `routes.route_short_name` | — | string/int |
+| `route_long_name` | Long route name from GTFS `routes.route_long_name` | — | string |
+| `direction_id` | Direction (as in GTFS) | — | int (in this feed: 1/2) |
+| `route_type` | Route type from GTFS `routes.route_type` (e.g., 3=bus) | — | int |
+| `agency_id` | Agency identifier from GTFS `routes.agency_id` | — | string |
+| `n_trips_top_pattern` | Number of trips on the selected date that match the **top stop pattern** (see `line_stops.csv`) | trips | int |
+| `n_trips_0700_1000` | Number of trips whose first departure falls within 07:00–10:00 | trips | float/int |
+| `headway_s_0700_1000` | Estimated average headway (mean time between departures) in 07:00–10:00 | seconds | float |
+| `freq_per_hr_0700_1000` | Frequency in 07:00–10:00 (approx. `3600 / headway_s`) | 1/hour | float |
+
+## line_stops.csv
+Stop sequence for each line. Uses the **most frequent stop_sequence pattern** (by number of trips) on the selected date.
+
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `line_id` | Foreign key to `lines.line_id` | — | string |
+| `route_id` | Foreign key to `lines.route_id` | — | string |
+| `direction_id` | Foreign key to `lines.direction_id` | — | int |
+| `stop_sequence` | Stop order index in the pattern (as in GTFS) | — | int |
+| `stop_id` | Stop identifier (foreign key to `stops.stop_id`) | — | string |
+
+## segments.csv
+Directed segments between **adjacent** stops in `line_stops` (i.e., `stop_sequence` and `stop_sequence+1`).
+
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `line_id` | Foreign key to `lines.line_id` | — | string |
+| `route_id` | Foreign key to GTFS `routes.route_id` | — | string |
+| `direction_id` | Direction | — | int |
+| `from_seq` | `stop_sequence` of the origin stop | — | int |
+| `from_stop_id` | Origin stop | — | string |
+| `to_stop_id` | Next stop | — | string |
+| `in_vehicle_time_s` | Mean in-vehicle travel time between `from_stop_id` and `to_stop_id` from `stop_times` (computed over trips of the top pattern) | seconds | float |
+| `samples` | Number of observations (trips) used to compute `in_vehicle_time_s` | trips | int |
+| `headway_s_0700_1000` | Duplicated from `lines` for convenience | seconds | float |
+| `freq_per_hr_0700_1000` | Duplicated from `lines` for convenience | 1/hour | float |
+
+## stop_line_frequency.csv
+Helper table for computing stop-level waiting/boarding components.
+
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `line_id` | Line identifier | — | string |
+| `stop_id` | Stop identifier | — | string |
+| `stop_sequence` | Stop position within the line’s top pattern | — | int |
+| `headway_s_0700_1000` | Line headway in the analysis window | seconds | float |
+| `freq_per_hr_0700_1000` | Line frequency in the analysis window | 1/hour | float |
+
+## transfers_walk_200m.csv
+Synthetic walking links between stops within ≤ 200 m.
+
+`walk_time_s` is computed as:
+`walk_penalty_s + distance_m / walk_speed_mps`  
+(parameters `walk_penalty_s` and `walk_speed_mps` are stored in `metadata.json`).
+
+| Field | Description | Unit | Type/example |
+|---|---|---:|---|
+| `from_stop_id` | Origin stop | — | string |
+| `to_stop_id` | Destination stop | — | string |
+| `distance_m` | Great-circle distance between stops | meters | float |
+| `walk_time_s` | Walking time plus fixed penalty | seconds | float |
+
+## metadata.json
+| Field | Description |
+|---|---|
+| `source` | Input source (GTFS archive) |
+| `agency_timezone` | Feed timezone |
+| `analysis_service_id` / `analysis_date` | Selected service_id and date |
+| `analysis_window_local` | Analysis time window |
+| `walk_transfer_threshold_m` | Distance threshold for walk transfers |
+| `walk_speed_mps`, `walk_penalty_s` | Parameters used to compute walking time |
+| `notes` | Important notes on the computation methodology |
+
+---
+
+## How to use this for the Florian / Optimal Strategies algorithm
+The dataset contains the required components to build the assignment graph:
+- **waiting/boarding** at stops from `stop_line_frequency.csv` (often approximated as `headway/2`)
+- **in-vehicle travel** from `segments.csv`
+- **walking transfers** from `transfers_walk_200m.csv`
+
+OD demand matrices and zone-to-stop connectors must be provided separately.
+
+---
+
 Из предыдущего датасета https://doi.org/10.5281/zenodo.15769359 был собран новый `supply`-датасет под Florian-а:
 - линии (`route+direction`),
 - последовательности остановок,
