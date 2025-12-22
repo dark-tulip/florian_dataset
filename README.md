@@ -2,6 +2,8 @@
 
 This package contains a *supply-side* dataset derived from the provided GTFS feed.
 
+> Due to internal regulations, we took data for 1 day
+
 ## Chosen representative day / service
 
 - service_id: `service_2024-08-20`
